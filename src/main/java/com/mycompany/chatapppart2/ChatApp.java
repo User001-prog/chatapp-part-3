@@ -6,142 +6,107 @@ package com.mycompany.chatapppart2;
 
 import java.util.Scanner;
 
-class Login {
-// this is the login and registration feature for part 1
-    String username;
-    String password;
-    String cellphone;
+public class ChatApp {
+    public static void main(String[] args) {
+        Scanner input = new Scanner(System.in);
+        Login loginObj = new Login();
 
-    Scanner input = new Scanner(System.in);
+        System.out.println(loginObj.registerUser());
+        boolean loggedIn = loginObj.loginUser();
+        System.out.println(loginObj.returnLoginStatus(loggedIn));
 
-    // check username
-    public boolean checkUserName(String user) {
+        if (loggedIn) {
+            System.out.println("Welcome to QuickChat");
+            Message.loadStoredMessagesFromJSON();
 
-        if (user.contains("_") && user.length() <= 5) {
-            return true;
-        } else {
-            return false;
-        }
-    }
+            int menu = 0;
+            while (menu != 3) {
+                System.out.println("\n1. Send Messages");
+                System.out.println("2. Show recently sent messages");
+                System.out.println("3. Quit");
+                System.out.println("4. Stored Messages");
 
-    // check password
-    public boolean checkPasswordComplexity(String pass) {
+                System.out.print("Choose option: ");
+                menu = input.nextInt();
+                input.nextLine();
 
-        boolean hasCapital = false;
-        boolean hasNumber = false;
-        boolean hasSpecial = false;
+                if (menu == 1) {
+                    System.out.print("How many messages do you want to send? ");
+                    int amount = input.nextInt();
+                    input.nextLine();
 
-        if (pass.length() < 8) {
-            return false;
-        }
+                    for (int i = 0; i < amount; i++) {
+                        System.out.print("Enter recipient number: ");
+                        String recipient = input.nextLine();
+                        System.out.print("Enter message: ");
+                        String text = input.nextLine();
 
-        for (int i = 0; i < pass.length(); i++) {
+                        System.out.println("\n1. Send Message");
+                        System.out.println("2. Disregard Message");
+                        System.out.println("3. Store Message");
+                        System.out.print("Choose option: ");
+                        int option = input.nextInt();
+                        input.nextLine();
 
-            char c = pass.charAt(i);
+                        String flag = (option == 1) ? "Sent" : (option == 3) ? "Stored" : "Disregard";
 
-            if (Character.isUpperCase(c)) {
-                hasCapital = true;
+                        Message msg = new Message(recipient, text, flag);
+                        System.out.println(msg.checkRecipientCell());
+                        System.out.println(msg.checkMessageLength());
+                        System.out.println(msg.sentMessage(option));
+
+                        if (option == 1 || option == 3) {
+                            System.out.println(msg.printMessages());
+                        }
+                    }
+                } else if (menu == 2) {
+                    System.out.println("Recently Sent Messages:");
+                    for (Message m : Message.sentMessages) {
+                        System.out.println(m.printMessages() + "\n");
+                    }
+                } else if (menu == 4) {
+                    storedMessagesMenu(input);
+                } else if (menu == 3) {
+                    System.out.println("Goodbye");
+                }
             }
+        }
+    }
 
-            if (Character.isDigit(c)) {
-                hasNumber = true;
+    private static void storedMessagesMenu(Scanner input) {
+        int choice = 0;
+        while (choice != 7) {
+            System.out.println("\n--- Stored Messages ---");
+            System.out.println("1. Display sender and recipient of all stored messages");
+            System.out.println("2. Display the longest stored message");
+            System.out.println("3. Search for a message ID");
+            System.out.println("4. Search for all messages for a particular recipient");
+            System.out.println("5. Delete a message using the message hash");
+            System.out.println("6. Display a report of all stored messages");
+            System.out.println("7. Back to main menu");
+            System.out.print("Choose: ");
+            choice = input.nextInt();
+            input.nextLine();
+
+            switch (choice) {
+                case 1 -> Message.displayStoredSenderRecipient();
+                case 2 -> Message.displayLongestStoredMessage();
+                case 3 -> {
+                    System.out.print("Enter Message ID: ");
+                    Message.searchByMessageID(input.nextLine());
+                }
+                case 4 -> {
+                    System.out.print("Enter recipient number: ");
+                    Message.searchByRecipient(input.nextLine());
+                }
+                case 5 -> {
+                    System.out.print("Enter Message Hash: ");
+                    Message.deleteByHash(input.nextLine());
+                }
+                case 6 -> Message.displayFullReport();
+                case 7 -> System.out.println("Returning to main menu...");
+                default -> System.out.println("Invalid option");
             }
-
-            if (!Character.isLetterOrDigit(c)) {
-                hasSpecial = true;
-            }
-        }
-
-        if (hasCapital && hasNumber && hasSpecial) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    // check cellphone (regex required)
-    public boolean checkCellPhoneNumber(String number) {
-
-        // source: https://www.w3schools.com/java/java_regex.asp
-        String pattern = "\\+27\\d{9,10}";
-
-        if (number.matches(pattern)) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    // register user
-    public String registerUser() {
-
-        System.out.print("Enter username: ");
-        String user = input.nextLine();
-
-        if (checkUserName(user)) {
-            username = user;
-            System.out.println("Username successfully captured");
-        } else {
-            return "Username is not correctly formatted, please ensure that your username contains an underscore and is no longer than five characters";
-        }
-
-        System.out.print("Enter password: ");
-        String pass = input.nextLine();
-
-        if (checkPasswordComplexity(pass)) {
-            password = pass;
-            System.out.println("Password successfully captured");
-        } else {
-            return "Password is not correctly formatted; please ensure the password contains at least 8 characters, a capital letter, a number and a special character";
-        }
-
-        System.out.print("Enter cellphone (+27...): ");
-        String phone = input.nextLine();
-
-        if (checkCellPhoneNumber(phone)) {
-            cellphone = phone;
-            System.out.println("Cellphone number successfully added");
-        } else {
-            return "Cellphone number is not correctly formatted";
-        }
-
-        return "Registration successful";
-    }
-
-    // login
-    public boolean loginUser() {
-
-        System.out.print("Enter username: ");
-        String user = input.nextLine();
-
-        System.out.print("Enter password: ");
-        String pass = input.nextLine();
-
-        if (user.equals(username) && pass.equals(password)) {
-            return true;
-        } else {
-            return false;
-        }
-    }
-
-    // return message
-    public String returnLoginStatus(boolean status) {
-
-        if (status == true) {
-
-            String[] parts = username.split("_");
-
-            String first = parts[0];
-            String last = "";
-
-            if (parts.length > 1) {
-                last = parts[1];
-            }
-
-            return "Welcome " + first + ", " + last + " it is great to see you again";
-
-        } else {
-            return "Username or password incorrect, please try again";
         }
     }
 }
